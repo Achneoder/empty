@@ -1,0 +1,28 @@
+import { WIDTH } from './world.js';
+
+const VOID = '#c2c9ca';
+// So viel der Bildhöhe liegt über der Linie des Anfangs.
+const HORIZON = 0.56;
+
+// Übersetzt Weltmaße in Bildpunkte. Schmale Fenster zeigen nur einen Ausschnitt.
+export function createView(width, height) {
+  const scale = Math.max(width / WIDTH, height / 190, 2);
+  const middle = WIDTH / 2;
+  return {
+    width,
+    height,
+    scale,
+    left: Math.floor(middle - width / scale / 2),
+    right: Math.ceil(middle + width / scale / 2),
+    x: (column) => width / 2 + (column - middle) * scale,
+    y: (up) => height * HORIZON - up * scale,
+  };
+}
+
+export function draw(ctx, view, state, things) {
+  ctx.fillStyle = VOID;
+  ctx.fillRect(0, 0, view.width, view.height);
+  for (const thing of things) {
+    if (thing.day <= state.day) thing.draw?.(ctx, view, state);
+  }
+}
