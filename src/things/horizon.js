@@ -1,4 +1,4 @@
-import { WIDTH } from '../world.js';
+import { WIDTH, ring } from '../world.js';
 
 // Tag 1: Es gibt ein Oben und ein Unten.
 //
@@ -96,7 +96,7 @@ function lift({ height, layers }, { at, reach, force }) {
   }
   const mean = sum / push.length;
   push.forEach((value, i) => {
-    const x = (at - reach + i + WIDTH) % WIDTH;
+    const x = ring(at - reach + i);
     height[x] += value - mean;
     for (const layer of layers) layer[x] += value - mean;
   });
@@ -105,7 +105,7 @@ function lift({ height, layers }, { at, reach, force }) {
 function settle(height) {
   const before = height.slice();
   for (let x = 0; x < WIDTH; x++) {
-    const right = (x + 1) % WIDTH;
+    const right = ring(x + 1);
     const slope = before[x] - before[right];
     const steep = Math.abs(slope) - STEEPEST;
     const slide = steep > 0 ? Math.sign(slope) * steep * SLIDE : 0;
@@ -118,7 +118,6 @@ function settle(height) {
 function trace(ctx, view, heights, depth = 0) {
   ctx.beginPath();
   for (let column = view.left - 1; column <= view.right + 1; column++) {
-    const x = ((column % WIDTH) + WIDTH) % WIDTH;
-    ctx.lineTo(view.x(column), view.y(heights[x] - depth));
+    ctx.lineTo(view.x(column), view.y(heights[ring(column)] - depth));
   }
 }

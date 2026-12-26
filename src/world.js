@@ -3,6 +3,8 @@ import { buryDead } from './life.js';
 
 // Die Welt ist ein Ring: Wer rechts hinausgeht, kommt links wieder herein.
 export const WIDTH = 256;
+export const ring = (column) => ((column % WIDTH) + WIDTH) % WIDTH;
+
 export const TICKS_PER_SECOND = 30;
 // So lange läuft die Welt, bevor das nächste Ding dazukommt.
 export const TICKS_PER_DAY = 3600;
