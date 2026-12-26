@@ -1,0 +1,38 @@
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  background: #1d2529;
+  color: #dfe5e5;
+  font: 16px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+}
+
+canvas { display: block; width: 100%; height: 100%; min-height: 0; }
+
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 22rem);
+  gap: 1rem 3rem;
+  align-items: center;
+  padding: 1.1rem max(1.5rem, env(safe-area-inset-right)) max(1.1rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+}
+
+.caption { display: flex; gap: 1.5rem; align-items: baseline; min-height: 3em; }
+#day-label { flex: none; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.what { max-width: 60ch; color: #a9b5b7; }
+.what strong { color: #dfe5e5; font-weight: 600; }
+
+input { width: 100%; height: 2.75rem; margin: 0; background: none; appearance: none; cursor: pointer; }
+input::-webkit-slider-runnable-track { height: 2px; background: #6f7f84; }
+input::-moz-range-track { height: 2px; background: #6f7f84; }
+input::-webkit-slider-thumb { width: 1.25rem; height: 1.25rem; margin-top: calc(1px - 0.625rem); border-radius: 50%; background: #dfe5e5; appearance: none; }
+input::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 0; border-radius: 50%; background: #dfe5e5; }
+input:focus-visible { outline: 2px solid #dfe5e5; outline-offset: 2px; border-radius: 4px; }
+
+@media (max-width: 640px) {
+  footer { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+  .caption { gap: 1rem; min-height: 6em; }
+}

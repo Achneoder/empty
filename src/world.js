@@ -1,0 +1,50 @@
+import { chanceOf } from './chance.js';
+import { buryDead } from './life.js';
+
+// Die Welt ist ein Ring: Wer rechts hinausgeht, kommt links wieder herein.
+export const WIDTH = 256;
+export const TICKS_PER_SECOND = 30;
+// So lange läuft die Welt, bevor das nächste Ding dazukommt.
+export const TICKS_PER_DAY = 3600;
+
+const SEED = 20261226;
+
+// Der Zustand besteht nur aus Daten, nie aus Funktionen. So kann man ihn kopieren.
+export function emptyWorld(seed = SEED) {
+  return { day: 0, tick: 0, chance: seed >>> 0, beings: [], nextBeing: 1 };
+}
+
+// Die Dinge handeln in der Reihenfolge, in der sie in die Welt gekommen sind.
+export function step(state, things) {
+  const chance = chanceOf(state);
+  for (const thing of things) {
+    if (thing.day <= state.day) thing.step?.(state, chance);
+  }
+  buryDead(state);
+  state.tick++;
+}
+
+// Die Vergangenheit: Jeder Tag beginnt mit dem Zustand am Ende des Vortags, dann
+// kommt das neue Ding dazu. Neue Dinge können frühere Tage deshalb nie verändern.
+export function createHistory(things, seed = SEED) {
+  const days = [emptyWorld(seed)];
+  return {
+    latest: things.length,
+    at(day) {
+      while (days.length <= day) {
+        const state = structuredClone(days.at(-1));
+        state.day = days.length;
+        things[state.day - 1].begin?.(state, chanceOf(state));
+        for (let i = 0; i < TICKS_PER_DAY; i++) step(state, things);
+        days.push(state);
+      }
+      return structuredClone(days[day]);
+    },
+  };
+}
+
+// Die Vergangenheit steht fest, die Zukunft nicht: Ab hier würfelt die Welt neu.
+export function goLive(state, seed) {
+  state.chance = seed >>> 0;
+  return state;
+}

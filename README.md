@@ -1,0 +1,42 @@
+# Empty
+
+Eine kleine Welt im Browser, die leer beginnt. Jeden Tag kommt genau ein Ding dazu, und alles Neue muss zu dem passen, was schon da ist. Die Dinge folgen Regeln und reagieren aufeinander. Was daraus wird, steht nirgends.
+
+## Anschauen
+
+```
+npm start
+```
+
+Dann http://localhost:8000 öffnen. Es braucht nur Node, keine Installation.
+
+Der Regler wählt den Tag der Welt, also welche Dinge es schon gibt. Von dort läuft sie live weiter. Die Vergangenheit ist bei jedem Besuch dieselbe, die Zukunft jedes Mal eine andere.
+
+## Ein Ding dazugeben
+
+Ein Ding ist eine Datei in `src/things/`, die ans Ende der Liste in `src/things/index.js` kommt.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `id`, `day`, `date`, `name`, `story` | Wer es ist und seit wann es da ist |
+| `begin(state, chance)` | Einmal, wenn es in die Welt kommt |
+| `step(state, chance)` | Seine Regeln, 30-mal pro Sekunde |
+| `draw(ctx, view, state)` | Wie es aussieht |
+| `genes` | Nur bei Lebewesen: was vererbt wird |
+
+Dabei gilt:
+
+- Dinge begegnen sich über den gemeinsamen Zustand `state`, zum Beispiel über `state.ground.height`.
+- `state` enthält nur Daten, keine Funktionen, damit man zurückspulen kann.
+- Zufall kommt nur aus `chance`, nie aus `Math.random`. Funktionen wie `Math.sin` rechnen nicht in jedem Browser gleich und gehören deshalb nicht in die Regeln.
+- Wer die Regeln eines alten Dings ändert, ändert auch die Vergangenheit.
+
+## Entwicklung und Lernen
+
+`src/life.js` ist die Grundlage für Lebewesen. Kinder erben die Gene ihrer Eltern mit kleinen Abweichungen. Es gibt keine Bewertung, wer besser ist: Wer genug Energie findet, bekommt Nachwuchs, wer keine mehr hat, stirbt. Jedes Wesen hat außerdem ein eigenes `experience` für das, was es selbst lernt. Das wird nicht vererbt.
+
+Noch lebt nichts in dieser Welt. Dass Auslese so entsteht, prüfen die Tests mit einer Probe-Art.
+
+```
+npm test
+```
