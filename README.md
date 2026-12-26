@@ -40,3 +40,16 @@ Noch lebt nichts in dieser Welt. Dass Auslese so entsteht, prüfen die Tests mit
 ```
 npm test
 ```
+
+## Warum es so ist
+
+Manche Zeilen sehen seltsam aus und haben trotzdem einen Grund. Diese Gründe stehen in `.warum/` und gehören zu [warum](https://github.com/Achneoder/warum):
+
+```
+warum src/world.js:50      # Warum ist diese Zeile hier?
+warum list                 # Alle festgehaltenen Gründe
+warum check                # Rührt meine Änderung an etwas mit Grund? (vor dem Commit)
+warum check origin/main    # Dasselbe für alle Commits seit main
+```
+
+Vor jedem neuen Ding läuft `warum check`. Meldet es etwas, gilt der Grund entweder weiter (`warum keep <id>`), oder er wird in derselben Änderung gelöscht.
