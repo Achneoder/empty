@@ -58,7 +58,7 @@ export const rain = {
     merge(water);
     fade(water);
 
-    flow(water.depth, ground.height);
+    flow(water.depth, ground);
     level(water.depth, ground.height);
     for (let x = 0; x < WIDTH; x++) soakAndDry(water, x);
   },
@@ -135,7 +135,7 @@ function fade(water) {
   });
 }
 
-function flow(depth, height) {
+function flow(depth, { height, roots }) {
   const wet = depth.slice();
   const solid = height.slice();
   for (let x = 0; x < WIDTH; x++) {
@@ -147,10 +147,11 @@ function flow(depth, height) {
     depth[from] -= moved;
     depth[to] += moved;
 
-    // Nur wo es bergab geht, nimmt das Wasser Boden mit.
+    // Nur wo es bergab geht, nimmt das Wasser Boden mit. Wurzeln halten ihn fest.
     const slope = solid[from] - solid[to];
     if (slope > 0) {
-      const carried = slope * Math.min(0.1, moved * EROSION);
+      const loose = roots ? 1 - roots[from] : 1;
+      const carried = slope * Math.min(0.1, moved * EROSION) * loose;
       height[from] -= carried;
       height[to] += carried;
     }
