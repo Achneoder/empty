@@ -35,7 +35,7 @@ Dabei gilt:
 
 `src/life.js` ist die Grundlage für Lebewesen. Kinder erben die Gene ihrer Eltern mit kleinen Abweichungen. Es gibt keine Bewertung, wer besser ist: Wer genug Energie findet, bekommt Nachwuchs, wer keine mehr hat, stirbt. Jedes Wesen hat außerdem ein eigenes `experience` für das, was es selbst lernt. Das wird nicht vererbt.
 
-Noch lebt nichts in dieser Welt. Dass Auslese so entsteht, prüfen die Tests mit einer Probe-Art.
+Das erste Lebewesen ist das Gras (Tag 3). Es vererbt, wie feucht es den Boden mag, wie hoch es wächst und wie weit es seine Samen wirft. Es kann auch aussterben.
 
 ```
 npm test
