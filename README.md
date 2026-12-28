@@ -35,7 +35,7 @@ Dabei gilt:
 
 `src/life.js` ist die Grundlage für Lebewesen. Kinder erben die Gene ihrer Eltern mit kleinen Abweichungen. Es gibt keine Bewertung, wer besser ist: Wer genug Energie findet, bekommt Nachwuchs, wer keine mehr hat, stirbt. Jedes Wesen hat außerdem ein eigenes `experience` für das, was es selbst lernt. Das wird nicht vererbt.
 
-Das erste Lebewesen ist das Gras (Tag 3). Es vererbt, wie feucht es den Boden mag, wie hoch es wächst und wie weit es seine Samen wirft. Es kann auch aussterben.
+Das erste Lebewesen ist das Gras (Tag 3). Es vererbt, wie feucht es den Boden mag, wie hoch es wächst und wie weit es seine Samen wirft. Es kann auch aussterben. Die ersten Tiere sind die Hasen (Tag 4). Sie erben, wie weit sie sehen, wie schnell sie sind und wie stark sie aus Erfahrung lernen. In `experience.places` merkt sich jeder selbst, wo es Futter gab.
 
 ```
 npm test
