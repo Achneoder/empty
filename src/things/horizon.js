@@ -49,9 +49,10 @@ export const horizon = {
     }
     ground.stirs = ground.stirs.filter((stir) => stir.ticks > 0);
 
-    settle(ground.height);
+    const { height } = ground;
+    settle(height);
     for (const layer of ground.layers) {
-      for (let x = 0; x < WIDTH; x++) layer[x] = Math.min(layer[x], ground.height[x]);
+      for (let x = 0; x < WIDTH; x++) if (layer[x] > height[x]) layer[x] = height[x];
     }
 
     if (state.tick % TICKS_PER_LAYER === 0) {

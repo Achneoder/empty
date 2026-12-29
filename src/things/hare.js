@@ -13,6 +13,8 @@ import { grass, sizeOf } from './grass.js';
 // Das Gras hat auch etwas davon: Was der Hase nicht verdaut, lässt er unterwegs
 // fallen, und daraus wächst ein Büschel mit den Eigenschaften des gefressenen.
 //
+// Seit es Nacht wird, schläft er im Dunkeln, wenn er nicht gerade Hunger hat.
+//
 // Vererbt wird, wie weit ein Hase sieht, wie schnell er ist und wie stark ihn eine
 // neue Erfahrung umstimmt. Was er gelernt hat, stirbt mit ihm.
 //
@@ -41,6 +43,10 @@ const DIGEST = 0.8;
 const STUBBLE = 3.5;
 const NOTICED = 0.12;
 const DROPPING = 3;
+
+const DARK = 0.15;
+const HUNGRY = 12;
+const SLEEP = 0.35;
 
 const WADE = 1;
 const SWIM = 0.4;
@@ -80,7 +86,7 @@ export const hare = {
 
     for (const being of hares) {
       if ((state.tick + being.id) % THINK === 0) {
-        remember(being);
+        if (being.goal?.why !== 'sleep') remember(being);
         being.goal = null;
       }
       being.goal ??= decide(being, hares, field, state);
@@ -102,6 +108,9 @@ export const hare = {
 const placeOf = (at) => Math.floor(at / PLACE) % PLACES;
 const isCrowded = (being, hares) =>
   hares.filter((other) => Math.abs(way(being.at, other.at)) < ELBOWROOM).length > CROWD;
+// Im Wasser schläft er nicht ein.
+const isDark = ({ at }, { sun, water }) =>
+  sun !== undefined && sun.light[Math.floor(at)] < DARK && water.depth[Math.floor(at)] <= WADE;
 const isAdult = (being, state) => state.tick - being.born > ADULT;
 
 function arrive(state, { at, energy, parents }, chance) {
@@ -125,6 +134,7 @@ function remember(being) {
 }
 
 function decide(being, hares, field, state) {
+  if (isDark(being, state) && being.energy > HUNGRY) return { to: being.at, why: 'sleep' };
   const crowded = isCrowded(being, hares);
   if (being.energy > RIPE && isAdult(being, state) && !crowded) {
     const mate = nearest(being, hares.filter((other) =>
@@ -181,7 +191,8 @@ function nearest(being, others) {
 function act(being, field, { ground, water, tick }) {
   const { genes, goal } = being;
   const age = (tick - being.born) / LIFESPAN;
-  being.energy -= (UPKEEP + SIGHT_UPKEEP * genes.sight) * (1 + age * age);
+  const effort = goal.why === 'sleep' ? SLEEP : 1;
+  being.energy -= (UPKEEP + SIGHT_UPKEEP * genes.sight) * (1 + age * age) * effort;
 
   const left = way(being.at, goal.to);
   if (Math.abs(left) > 0.5) {
@@ -242,7 +253,8 @@ function drawHare(ctx, view, state, being, at) {
   const runs = Math.abs(step) > 0.5;
   const swims = water.depth[x] > WADE;
   const hop = runs && !swims ? Math.abs(Math.sin(tick * 0.28 + being.id)) * 1.3 : 0;
-  const grazes = being.goal?.why === 'graze' && !runs;
+  const sleeps = being.goal?.why === 'sleep';
+  const grazes = (being.goal?.why === 'graze' || sleeps) && !runs;
   const lift = swims ? water.depth[x] - 0.9 : hop;
   const fur = PALE_FUR.map((pale, i) => Math.round(pale + (DARK_FUR[i] - pale) * being.genes.learn));
 
@@ -255,7 +267,7 @@ function drawHare(ctx, view, state, being, at) {
   oval(ctx, -0.9, -1, 1.1, 1, 0);
   const head = grazes ? [1.95, -0.9] : [1.75, -2.2];
   oval(ctx, head[0], head[1], 0.85, 0.68, 0.2);
-  const ears = runs ? -2.2 : -1.8;
+  const ears = runs || sleeps ? -2.2 : -1.8;
   oval(ctx, head[0] - 0.55, head[1] - 1.2, 1.15, 0.27, ears + 3.3);
   oval(ctx, head[0] - 0.15, head[1] - 1.3, 1.15, 0.27, ears + 3.6);
   ctx.fillStyle = '#f1eee8';

@@ -22,7 +22,8 @@ export function createView(width, height) {
 export function draw(ctx, view, state, things) {
   ctx.fillStyle = VOID;
   ctx.fillRect(0, 0, view.width, view.height);
-  for (const thing of things) {
-    if (thing.day <= state.day) thing.draw?.(ctx, view, state);
-  }
+  const present = things.filter((thing) => thing.day <= state.day);
+  for (const thing of present) thing.drawBehind?.(ctx, view, state);
+  for (const thing of present) thing.draw?.(ctx, view, state);
+  for (const thing of present) thing.drawOver?.(ctx, view, state);
 }
