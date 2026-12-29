@@ -1,12 +1,11 @@
 ---
 id: g67yvssd
 status: confirmed
-confirmed: 2026-12-26
+confirmed: 2026-12-29
 anchors:
   - path: src/things/rain.js
-    lines: 161-174
-    fingerprint: 3c7974e274aa1d50
-    commit: caeb64143d9754b2b504d3ba85619a01b70eeeec
+    lines: 163-176
+    fingerprint: c1928b5b3a79902c
 ---
 
 Seen brauchen einen eigenen Ausgleich. Nur mit `flow` wandert ein Höhenunterschied so langsam, dass die Oberfläche breiter Seen sichtbar schief stand.

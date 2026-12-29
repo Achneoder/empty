@@ -22,6 +22,7 @@ Ein Ding ist eine Datei in `src/things/`, die ans Ende der Liste in `src/things/
 | `begin(state, chance)` | Einmal, wenn es in die Welt kommt |
 | `step(state, chance)` | Seine Regeln, 30-mal pro Sekunde |
 | `draw(ctx, view, state)` | Wie es aussieht |
+| `drawBehind`, `drawOver` | Nur wenn nötig: was hinter oder über allen anderen Dingen liegt |
 | `genes` | Nur bei Lebewesen: was vererbt wird |
 
 Dabei gilt:

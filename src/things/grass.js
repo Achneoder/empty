@@ -93,7 +93,7 @@ export const grass = {
 
 export const sizeOf = (being) => being.genes.tall * Math.min(1, being.energy / RIPE);
 
-function live(being, field, { water, tick }) {
+function live(being, field, { water, tick, sun }) {
   const { at, genes } = being;
   const off = (water.soil[at] - genes.moist) / TOLERANCE;
   const thrive = Math.max(0, 1 - off * off);
@@ -102,10 +102,11 @@ function live(being, field, { water, tick }) {
   for (const neighbour of [field[ring(at - 1)], field[ring(at + 1)]]) {
     if (neighbour) shade += Math.max(0, sizeOf(neighbour) - size) * SHADE;
   }
-  const growth = thrive * Math.max(0, 1 - shade);
+  const light = sun ? sun.light[at] : 1;
+  const growth = thrive * Math.max(0, 1 - shade) * light;
   const age = (tick - being.born) / LIFESPAN;
-  // Ist es zu trocken oder zu nass, ruht das Gras und verbraucht wenig.
-  const awake = REST + (1 - REST) * thrive;
+  // Ist es zu trocken, zu nass oder dunkel, ruht das Gras und verbraucht wenig.
+  const awake = REST + (1 - REST) * thrive * Math.min(1, light);
   being.energy += LIGHT * growth - (UPKEEP + TALL_UPKEEP * size) * awake * (1 + age);
   // Hohes Gras steht auch in etwas tieferem Wasser noch.
   if (water.depth[at] > WADE + size * 2) being.energy -= DROWN;

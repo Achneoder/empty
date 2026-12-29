@@ -60,7 +60,8 @@ export const rain = {
 
     flow(water.depth, ground);
     level(water.depth, ground.height);
-    for (let x = 0; x < WIDTH; x++) soakAndDry(water, x);
+    // Wo die Sonne scheint, trocknet es schneller, nachts gar nicht.
+    for (let x = 0; x < WIDTH; x++) soakAndDry(water, x, state.sun ? state.sun.light[x] : 1);
   },
 
   draw(ctx, view, state) {
@@ -161,7 +162,7 @@ function flow(depth, { height, roots }) {
 // Stehendes Wasser gleicht sich viel schneller aus, als es bergab läuft.
 function level(depth, height) {
   const even = (x) => {
-    const right = ring(x + 1);
+    const right = x + 1 === WIDTH ? 0 : x + 1;
     if (depth[x] < STANDING || depth[right] < STANDING) return;
     const half = (height[x] + depth[x] - height[right] - depth[right]) / 2;
     const moved = Math.max(-depth[right], Math.min(depth[x], half));
@@ -174,13 +175,13 @@ function level(depth, height) {
   }
 }
 
-function soakAndDry(water, x) {
+function soakAndDry(water, x, warmth) {
   const soaked = Math.min(water.depth[x], SOAK * (1 - water.soil[x]));
   water.depth[x] -= soaked;
   water.soil[x] += soaked;
 
-  const risen = Math.min(water.depth[x], EVAPORATE);
-  const dried = water.depth[x] > 0 ? 0 : water.soil[x] * DRY;
+  const risen = Math.min(water.depth[x], EVAPORATE * warmth);
+  const dried = water.depth[x] > 0 ? 0 : water.soil[x] * DRY * warmth;
   water.depth[x] -= risen;
   water.soil[x] -= dried;
   water.air += risen + dried;
