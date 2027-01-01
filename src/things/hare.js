@@ -15,6 +15,9 @@ import { grass, sizeOf } from './grass.js';
 //
 // Seit es Nacht wird, schläft er im Dunkeln, wenn er nicht gerade Hunger hat.
 //
+// Seit es den Fuchs gibt, flieht er, sobald er ihn bemerkt. Schläft er, bemerkt er
+// ihn nur, wenn es hell um ihn wird, zum Beispiel durch ein Glühwürmchen.
+//
 // Vererbt wird, wie weit ein Hase sieht, wie schnell er ist und wie stark ihn eine
 // neue Erfahrung umstimmt. Was er gelernt hat, stirbt mit ihm.
 //
@@ -50,6 +53,9 @@ const SLEEP = 0.35;
 
 const WADE = 1;
 const SWIM = 0.4;
+
+const FLEE = 2.2;
+const FLEE_FAR = 24;
 
 const THINK = 30;
 const PLACES = 16;
@@ -89,6 +95,7 @@ export const hare = {
         if (being.goal?.why !== 'sleep') remember(being);
         being.goal = null;
       }
+      if (state.foxes) watchOut(being, state);
       being.goal ??= decide(being, hares, field, state);
       act(being, field, state);
       if (being.waste >= DROPPING) dropSeed(being, field, state, chance);
@@ -150,6 +157,18 @@ function decide(being, hares, field, state) {
   return { to: bestPlace(being), why: 'search' };
 }
 
+// `state.foxes` gibt es erst ab Tag 8: { at, loud }. Ein schleichender Fuchs ist
+// leise, ein rennender laut.
+function watchOut(being, { foxes, sun }) {
+  if (being.goal?.why === 'sleep' && sun.light[Math.floor(being.at)] < DARK) return;
+  for (const { at, loud } of foxes) {
+    const gap = way(at, being.at);
+    if (Math.abs(gap) > being.genes.sight * loud) continue;
+    being.goal = { to: ring(being.at + (gap < 0 ? -FLEE_FAR : FLEE_FAR)), why: 'flee' };
+    return;
+  }
+}
+
 function seeGrass(being, field) {
   const here = Math.floor(being.at);
   const sight = Math.floor(being.genes.sight);
@@ -198,14 +217,15 @@ function act(being, field, { ground, water, tick }) {
   if (Math.abs(left) > 0.5) {
     const from = Math.floor(being.at);
     const swims = water.depth[from] > WADE;
-    const stride = Math.min(Math.abs(left), genes.speed * (swims ? SWIM : 1));
+    const haste = goal.why === 'flee' ? FLEE : 1;
+    const stride = Math.min(Math.abs(left), genes.speed * haste * (swims ? SWIM : 1));
     being.at = ring(being.at + Math.sign(left) * stride);
     const climb = Math.max(0, ground.height[Math.floor(being.at)] - ground.height[from]);
     being.energy -= stride * genes.speed * MOVE_COST + climb * CLIMB_COST;
     return;
   }
   if (goal.why === 'graze') graze(being, field[goal.to]);
-  else if (goal.why === 'search') being.goal = null;
+  else if (goal.why === 'search' || goal.why === 'flee') being.goal = null;
 }
 
 function graze(being, tuft) {
