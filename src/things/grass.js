@@ -1,5 +1,5 @@
 import { bear, beingsOf } from '../life.js';
-import { WIDTH, ring } from '../world.js';
+import { WIDTH, nextTo, ring } from '../world.js';
 
 // Tag 3: Es wächst Gras, das erste Lebewesen.
 //
@@ -99,9 +99,10 @@ function live(being, field, { water, tick, sun }) {
   const thrive = Math.max(0, 1 - off * off);
   const size = sizeOf(being);
   let shade = 0;
-  for (const neighbour of [field[ring(at - 1)], field[ring(at + 1)]]) {
-    if (neighbour) shade += Math.max(0, sizeOf(neighbour) - size) * SHADE;
-  }
+  const left = field[at === 0 ? WIDTH - 1 : at - 1];
+  const right = field[nextTo(at)];
+  if (left) shade += Math.max(0, sizeOf(left) - size) * SHADE;
+  if (right) shade += Math.max(0, sizeOf(right) - size) * SHADE;
   const light = sun ? sun.light[at] : 1;
   const growth = thrive * Math.max(0, 1 - shade) * light;
   const age = (tick - being.born) / LIFESPAN;

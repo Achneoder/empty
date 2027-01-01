@@ -1,4 +1,4 @@
-import { WIDTH, ring } from '../world.js';
+import { WIDTH, nextTo, ring } from '../world.js';
 
 // Tag 1: Es gibt ein Oben und ein Unten.
 //
@@ -51,9 +51,7 @@ export const horizon = {
 
     const { height } = ground;
     settle(height);
-    for (const layer of ground.layers) {
-      for (let x = 0; x < WIDTH; x++) if (layer[x] > height[x]) layer[x] = height[x];
-    }
+    for (const layer of ground.layers) wear(layer, height);
 
     if (state.tick % TICKS_PER_LAYER === 0) {
       ground.layers.push(ground.height.slice());
@@ -106,13 +104,21 @@ function lift({ height, layers }, { at, reach, force }) {
 function settle(height) {
   const before = height.slice();
   for (let x = 0; x < WIDTH; x++) {
-    const right = ring(x + 1);
+    const right = nextTo(x);
     const slope = before[x] - before[right];
     const steep = Math.abs(slope) - STEEPEST;
     const slide = steep > 0 ? Math.sign(slope) * steep * SLIDE : 0;
     const moved = slope * SMOOTH + slide;
     height[x] -= moved;
     height[right] += moved;
+  }
+}
+
+// Eine eigene Funktion, weil das die meistgelaufene Schleife der Welt ist.
+function wear(layer, height) {
+  for (let x = 0; x < WIDTH; x++) {
+    const top = height[x];
+    if (layer[x] > top) layer[x] = top;
   }
 }
 

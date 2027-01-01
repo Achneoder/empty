@@ -1,4 +1,4 @@
-import { WIDTH, ring } from '../world.js';
+import { WIDTH, nextTo, ring } from '../world.js';
 
 // Tag 2: Es regnet.
 //
@@ -140,7 +140,7 @@ function flow(depth, { height, roots }) {
   const wet = depth.slice();
   const solid = height.slice();
   for (let x = 0; x < WIDTH; x++) {
-    const right = ring(x + 1);
+    const right = nextTo(x);
     const fall = solid[x] + wet[x] - solid[right] - wet[right];
     const from = fall > 0 ? x : right;
     const to = fall > 0 ? right : x;
@@ -162,7 +162,7 @@ function flow(depth, { height, roots }) {
 // Stehendes Wasser gleicht sich viel schneller aus, als es bergab läuft.
 function level(depth, height) {
   const even = (x) => {
-    const right = x + 1 === WIDTH ? 0 : x + 1;
+    const right = nextTo(x);
     if (depth[x] < STANDING || depth[right] < STANDING) return;
     const half = (height[x] + depth[x] - height[right] - depth[right]) / 2;
     const moved = Math.max(-depth[right], Math.min(depth[x], half));

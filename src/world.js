@@ -4,6 +4,8 @@ import { buryDead } from './life.js';
 // Die Welt ist ein Ring: Wer rechts hinausgeht, kommt links wieder herein.
 export const WIDTH = 256;
 export const ring = (column) => ((column % WIDTH) + WIDTH) % WIDTH;
+// Dasselbe wie ring(x + 1) für Spalten, die schon im Ring liegen, nur viel schneller.
+export const nextTo = (column) => (column + 1 === WIDTH ? 0 : column + 1);
 // Der kürzeste Weg von a nach b, negativ nach links.
 export const way = (a, b) => ring(b - a + WIDTH / 2) - WIDTH / 2;
 
