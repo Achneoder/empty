@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node serve.js",
+    "past": "node save-past.js",
     "test": "node --test"
   }
 }

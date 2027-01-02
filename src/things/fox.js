@@ -10,6 +10,8 @@ import { hare } from './hare.js';
 // Wann er losrennt, lernt er aus jedem Versuch. Hohes Gras versteckt die Hasen.
 // Satt liegt er herum, und wenn er nichts findet, braucht er immer weniger.
 //
+// Seit es Vögel gibt, sammelt er ohne Beute auch Früchte auf, die sie fallen lassen.
+//
 // Hasen fliehen, sobald sie ihn bemerken. Ein schlafender Hase bemerkt ihn nur,
 // wenn Licht auf ihn fällt. Diese Regeln stehen beim Hasen.
 //
@@ -49,6 +51,8 @@ const WADE = 1;
 const SWIM = 0.4;
 const REACH = 0.8;
 const BREATH = 90;
+const FRUIT_FOOD = 25;
+const FRUIT_LEFT = 0.3;
 const REST = 900;
 const GIVE_UP = 500;
 
@@ -96,7 +100,7 @@ export const fox = {
     const cover = coverOf(beingsOf(state, grass));
 
     for (const being of foxes) {
-      being.goal = decide(being, scented, cover, chance);
+      being.goal = decide(being, scented, cover, state.windfall, chance);
       act(being, hares, state);
       if (being.energy > RIPE) breed(being, foxes, hares, state, chance);
     }
@@ -143,7 +147,7 @@ function loudness({ goal, genes }) {
   return goal.why === 'stalk' ? QUIET * (1 - 0.8 * genes.sly) : LOUD;
 }
 
-function decide(being, hares, cover, chance) {
+function decide(being, hares, cover, windfall, chance) {
   const { goal, experience } = being;
   if (being.rest > 0) {
     being.rest--;
@@ -158,6 +162,8 @@ function decide(being, hares, cover, chance) {
     if (gap > experience.leap) return { to: prey.at, why: 'stalk', prey: prey.id };
     return { to: prey.at, why: 'chase', prey: prey.id, from: gap, breath: BREATH };
   }
+  const fruit = windfall ? findFruit(being, windfall) : null;
+  if (fruit !== null) return { to: fruit, why: 'gather' };
   if (goal?.why === 'search' && Math.abs(way(being.at, goal.to)) > 1) return goal;
   // Nichts gefunden: Er merkt es sich und legt sich erst einmal hin. So lässt er
   // die letzten Hasen eher in Ruhe, als sie zu suchen, bis keiner mehr da ist.
@@ -182,6 +188,17 @@ function spot(being, hares, cover) {
     }
   }
   return closest;
+}
+
+// `windfall` gibt es erst ab Tag 9.
+function findFruit(being, windfall) {
+  const from = Math.floor(being.at);
+  for (let far = 0; far <= being.genes.sight; far++) {
+    for (const x of [ring(from - far), ring(from + far)]) {
+      if (windfall[x] > FRUIT_LEFT) return x + 0.5;
+    }
+  }
+  return null;
 }
 
 // Lernen: Was er von dieser Gegend erwartet, rückt zu dem, was gerade war.
@@ -209,7 +226,7 @@ function bestPlace(being, chance) {
   return best;
 }
 
-function act(being, hares, { ground, water, tick }) {
+function act(being, hares, { ground, water, tick, windfall }) {
   const { genes, goal } = being;
   const age = (tick - being.born) / LIFESPAN;
   // Wer hungert, kommt mit weniger aus.
@@ -224,12 +241,17 @@ function act(being, hares, { ground, water, tick }) {
   }
   const left = way(being.at, prey ? prey.at : goal.to);
   const from = Math.floor(being.at);
-  const pace = { search: TROT, stalk: CREEP, chase: genes.speed }[goal.why];
+  const pace = { search: TROT, gather: TROT, stalk: CREEP, chase: genes.speed }[goal.why];
   const stride = Math.min(Math.abs(left), pace * (water.depth[from] > WADE ? SWIM : 1));
   being.at = ring(being.at + Math.sign(left) * stride);
   const climb = Math.max(0, ground.height[Math.floor(being.at)] - ground.height[from]);
   being.energy -= stride * pace * MOVE_COST + climb * CLIMB_COST;
 
+  if (goal.why === 'gather' && Math.abs(way(being.at, goal.to)) < REACH) {
+    const x = Math.floor(goal.to);
+    being.energy = Math.min(STORE, being.energy + windfall[x] * FRUIT_FOOD);
+    windfall[x] = 0;
+  }
   if (goal.why !== 'chase') return;
   if (Math.abs(way(being.at, prey.at)) < REACH) finish(being, prey);
   else if (--goal.breath <= 0) finish(being, null);
@@ -270,7 +292,7 @@ function drawFox(ctx, view, state, being, at) {
   const moves = why !== 'rest';
   const swims = water.depth[x] > WADE;
   const step = way(being.at, to);
-  const quick = { rest: 0, search: 0.25, stalk: 0.12, chase: 0.6 }[why];
+  const quick = { rest: 0, search: 0.25, gather: 0.25, stalk: 0.12, chase: 0.6 }[why];
   const low = why === 'rest' ? 1.1 : why === 'stalk' ? 0.5 : 0;
   const hop = why === 'chase' ? Math.abs(Math.sin(tick * 0.35)) * 0.8 : 0;
   const lift = swims ? water.depth[x] - 1.2 : hop;

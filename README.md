@@ -30,13 +30,14 @@ Dabei gilt:
 - Dinge begegnen sich über den gemeinsamen Zustand `state`, zum Beispiel über `state.ground.height`.
 - `state` enthält nur Daten, keine Funktionen, damit man zurückspulen kann.
 - Zufall kommt nur aus `chance`, nie aus `Math.random`. Funktionen wie `Math.sin` rechnen nicht in jedem Browser gleich und gehören deshalb nicht in die Regeln.
-- Wer die Regeln eines alten Dings ändert, ändert auch die Vergangenheit.
+- Wer die Regeln eines alten Dings ändert, ändert auch die Vergangenheit. Der Test `past` schlägt dann fehl.
+- Damit die Seite schnell lädt, liegt jeder vierte Tag fertig gerechnet in `src/past/`. Kommt ein neuer vierter Tag dazu, schreibt `npm run past` ihn.
 
 ## Entwicklung und Lernen
 
 `src/life.js` ist die Grundlage für Lebewesen. Kinder erben die Gene ihrer Eltern mit kleinen Abweichungen. Es gibt keine Bewertung, wer besser ist: Wer genug Energie findet, bekommt Nachwuchs, wer keine mehr hat, stirbt. Jedes Wesen hat außerdem ein eigenes `experience` für das, was es selbst lernt. Das wird nicht vererbt.
 
-Das erste Lebewesen ist das Gras (Tag 3). Es vererbt, wie feucht es den Boden mag, wie hoch es wächst und wie weit es seine Samen wirft. Es kann auch aussterben. Die ersten Tiere sind die Hasen (Tag 4). Sie erben, wie weit sie sehen, wie schnell sie sind und wie stark sie aus Erfahrung lernen. In `experience.places` merkt sich jeder selbst, wo es Futter gab. Bäume (Tag 6) erben, wie hoch und wie breit sie werden und wie feucht sie es mögen. Ihre Samen ruhen im Boden, bis eine Stelle passt. Glühwürmchen (Tag 7) erben ihren Takt, ihre Helligkeit und wie stark sie auf andere achten. In `experience.tempo` steht der Takt, den sie von ihren Nachbarn gelernt haben. Füchse (Tag 8) erben, wie weit sie sehen, wie schnell sie rennen und wie leise sie schleichen. In `experience.leap` steht, aus welcher Entfernung sie losrennen, in `experience.places`, wo es Hasen gab.
+Das erste Lebewesen ist das Gras (Tag 3). Es vererbt, wie feucht es den Boden mag, wie hoch es wächst und wie weit es seine Samen wirft. Es kann auch aussterben. Die ersten Tiere sind die Hasen (Tag 4). Sie erben, wie weit sie sehen, wie schnell sie sind und wie stark sie aus Erfahrung lernen. In `experience.places` merkt sich jeder selbst, wo es Futter gab. Bäume (Tag 6) erben, wie hoch und wie breit sie werden und wie feucht sie es mögen. Ihre Samen ruhen im Boden, bis eine Stelle passt. Glühwürmchen (Tag 7) erben ihren Takt, ihre Helligkeit und wie stark sie auf andere achten. In `experience.tempo` steht der Takt, den sie von ihren Nachbarn gelernt haben. Füchse (Tag 8) erben, wie weit sie sehen, wie schnell sie rennen und wie leise sie schleichen. In `experience.leap` steht, aus welcher Entfernung sie losrennen, in `experience.places`, wo es Hasen gab. Vögel (Tag 9) erben, wie schnell sie fliegen, wie sehr sie den Schwarm suchen und wie früh sie fliehen. In `experience.trees` merken sie sich, welcher Baum sich lohnt, und lernen das auch voneinander.
 
 ```
 npm test

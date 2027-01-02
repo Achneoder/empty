@@ -1,3 +1,4 @@
+import { saved } from './past/index.js';
 import { things } from './things/index.js';
 import { TICKS_PER_SECOND, createHistory, goLive, step } from './world.js';
 import { createView, draw } from './view.js';
@@ -9,7 +10,7 @@ const dayLabel = document.querySelector('#day-label');
 const nameLabel = document.querySelector('#name');
 const storyLabel = document.querySelector('#story');
 
-const history = createHistory(things);
+const history = createHistory(things, undefined, saved);
 const nothing = { name: 'Nichts', story: 'So hat es angefangen.' };
 
 let state;
