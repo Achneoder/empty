@@ -32,17 +32,22 @@ export function step(state, things) {
 
 // Die Vergangenheit: Jeder Tag beginnt mit dem Zustand am Ende des Vortags, dann
 // kommt das neue Ding dazu. Neue Dinge können frühere Tage deshalb nie verändern.
-export function createHistory(things, seed = SEED) {
+// `saved` enthält fertig gerechnete Tage (src/past/), damit nicht jeder Besuch
+// wieder bei Tag 0 anfängt.
+export function createHistory(things, seed = SEED, saved = []) {
   const days = [emptyWorld(seed)];
+  for (const state of saved) days[state.day] = state;
   return {
     latest: things.length,
     at(day) {
-      while (days.length <= day) {
-        const state = structuredClone(days.at(-1));
-        state.day = days.length;
+      let known = day;
+      while (!days[known]) known--;
+      while (known < day) {
+        const state = structuredClone(days[known]);
+        state.day = ++known;
         things[state.day - 1].begin?.(state, chanceOf(state));
         for (let i = 0; i < TICKS_PER_DAY; i++) step(state, things);
-        days.push(state);
+        days[known] = state;
       }
       return structuredClone(days[day]);
     },

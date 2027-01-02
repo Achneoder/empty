@@ -104,7 +104,7 @@ export const tree = {
 export const heightOf = (being) => being.size * being.genes.tall;
 export const crownOf = (being) => heightOf(being) * 0.32 * being.genes.wide;
 
-function plant(state, { at, size, parents }, chance) {
+export function plant(state, { at, size, parents }, chance) {
   const being = bear(state, tree, { at, energy: 4, parents }, chance);
   being.size = size;
   return being;
