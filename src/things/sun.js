@@ -97,7 +97,7 @@ function eachStop(view, { at }, paint) {
   const steps = 48;
   const width = view.width / view.scale;
   for (let i = 0; i <= steps; i++) {
-    const column = WIDTH / 2 + (i / steps - 0.5) * width;
+    const column = view.middle + (i / steps - 0.5) * width;
     paint(i / steps, Math.abs(way(at, column)));
   }
 }
@@ -147,7 +147,9 @@ function paintStars(ctx, view, { at }) {
     const up = 6 + ((i * 61.7) % 110);
     ctx.globalAlpha = smooth(DUSK + 28, NIGHT + 14, Math.abs(way(at, column))) * (0.35 + ((i * 7) % 10) / 16);
     const size = 1 + (i % 3) * 0.5;
-    ctx.fillRect(view.x(column), view.y(up), size, size);
+    for (const turn of [-WIDTH, 0, WIDTH]) {
+      ctx.fillRect(view.x(column + turn), view.y(up), size, size);
+    }
   }
   ctx.globalAlpha = 1;
 }

@@ -1,6 +1,7 @@
 import { saved } from './past/index.js';
 import { things } from './things/index.js';
 import { TICKS_PER_SECOND, createHistory, goLive, step } from './world.js';
+import { createPan } from './pan.js';
 import { createView, draw } from './view.js';
 
 const canvas = document.querySelector('canvas');
@@ -15,6 +16,7 @@ const nothing = { name: 'Nichts', story: 'So hat es angefangen.' };
 
 let state;
 let view;
+const pan = createPan(canvas, () => view.scale);
 
 function goTo(day) {
   state = goLive(history.at(day), crypto.getRandomValues(new Uint32Array(1))[0]);
@@ -31,7 +33,7 @@ function resize() {
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  view = createView(width, height);
+  view = createView(width, height, pan.middle);
   draw(ctx, view, state, things);
 }
 
@@ -39,9 +41,12 @@ let last = performance.now();
 let owed = 0;
 function frame(now) {
   // Nach einer Pause (Tab im Hintergrund) macht die Welt dort weiter, wo sie war.
-  owed += (Math.min(now - last, 250) / 1000) * TICKS_PER_SECOND;
+  const passed = Math.min(now - last, 250);
+  owed += (passed / 1000) * TICKS_PER_SECOND;
   last = now;
   for (; owed >= 1; owed--) step(state, things);
+  pan.glide(passed);
+  if (pan.middle !== view.middle) view = createView(view.width, view.height, pan.middle);
   draw(ctx, view, state, things);
   requestAnimationFrame(frame);
 }
