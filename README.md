@@ -8,6 +8,8 @@ Eine kleine Welt im Browser, die leer beginnt. Jeden Tag kommt genau ein Ding da
 npm start
 ```
 
+Die Welt ist ein Ring. Mit Finger, Maus, Touchpad oder Pfeiltasten lässt sie sich endlos zur Seite schieben.
+
 Dann http://localhost:8000 öffnen. Es braucht nur Node, keine Installation.
 
 Der Regler wählt den Tag der Welt, also welche Dinge es schon gibt. Von dort läuft sie live weiter. Die Vergangenheit ist bei jedem Besuch dieselbe, die Zukunft jedes Mal eine andere.
